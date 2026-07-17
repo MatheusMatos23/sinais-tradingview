@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinais TradingView — Ferramenta Educativa (conta demo)</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#0f1830; --border:#1f2b45;
+    --text:#e6edf7; --muted:#93a4c3; --accent:#3b82f6; --green:#16c784; --red:#ea3943; --amber:#f7b500;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+  a{color:var(--accent)}
+  .wrap{max-width:1280px;margin:0 auto;padding:18px 18px 40px;}
+  header.hero{background:linear-gradient(120deg,#0e1b3a,#12306b 55%,#0b4f74);
+       border:1px solid var(--border);border-radius:16px;padding:20px 24px;}
+  header.hero h1{margin:0;font-size:1.5rem;letter-spacing:.2px}
+  header.hero p{margin:.4rem 0 0;color:#c7d6f0;font-size:.92rem}
+  .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:16px 0 6px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .tfgroup{display:flex;gap:6px}
+  .tfbtn{background:var(--panel);border:1px solid var(--border);color:var(--text);
+      padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.9rem}
+  .tfbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  select{background:var(--panel);border:1px solid var(--border);color:var(--text);
+      padding:10px 12px;border-radius:10px;font-size:.92rem;min-width:200px}
+  .sessbar{background:var(--panel2);border:1px solid var(--border);border-radius:12px;
+      padding:10px 14px;margin:10px 0 4px;font-size:.86rem;color:var(--muted)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;margin:2px 4px 2px 0}
+  .pill.on{background:rgba(22,199,132,.15);color:var(--green);border:1px solid rgba(22,199,132,.35)}
+  .pill.off{background:rgba(234,57,67,.12);color:#ff8088;border:1px solid rgba(234,57,67,.3)}
+  .pill.sess{background:rgba(59,130,246,.15);color:#8fb6ff;border:1px solid rgba(59,130,246,.35)}
+  .grid-main{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:12px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .card h3{margin:0;padding:12px 16px;font-size:.95rem;border-bottom:1px solid var(--border);
+      color:#cdd9f0;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .chart-box{height:520px}
+  .ta-box{height:520px}
+  .section-title{margin:26px 0 8px;font-size:1.05rem;font-weight:700;color:#dbe6fb}
+  .section-title small{color:var(--muted);font-weight:500;font-size:.8rem}
+  .overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .ovcard{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .ovcard .oh{padding:8px 12px;font-weight:700;font-size:.9rem;border-bottom:1px solid var(--border);color:#cdd9f0}
+  .ovbox{height:360px}
+  footer.disc{margin-top:28px;background:#160f0f;border:1px solid #3a2020;border-radius:14px;
+      padding:16px 20px;color:#f0c9c9;font-size:.85rem;line-height:1.55}
+  footer.disc b{color:#ffd7d7}
+  .muted{color:var(--muted)}
+  @media(max-width:900px){.grid-main{grid-template-columns:1fr}.chart-box,.ta-box{height:440px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>📊 Sinais TradingView — Ferramenta Educativa</h1>
+    <p>Gráficos e sinais de Análise Técnica <b>oficiais e gratuitos</b> do TradingView ·
+       forex de mercado aberto · conta demo · <b>sem dinheiro real</b> e <b>sem conexão com corretora</b>.</p>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label>Timeframe (expiração)</label>
+      <div class="tfgroup" id="tfgroup">
+        <button class="tfbtn" data-tf="1">1 min</button>
+        <button class="tfbtn active" data-tf="5">5 min</button>
+        <button class="tfbtn" data-tf="15">15 min</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Ativo</label>
+      <select id="assetSelect"></select>
+    </div>
+    <div class="field">
+      <label>&nbsp;</label>
+      <span class="muted" style="font-size:.82rem">Escolha o timeframe e o ativo — os widgets atualizam sozinhos.</span>
+    </div>
+  </div>
+
+  <div class="sessbar" id="sessbar">Calculando sessões de mercado…</div>
+
+  <div class="grid-main">
+    <div class="card">
+      <h3><span id="chartTitle">Gráfico ao vivo</span><span class="muted" id="chartTf">5 min</span></h3>
+      <div class="chart-box" id="advChart"></div>
+    </div>
+    <div class="card">
+      <h3><span>Análise Técnica (Compra/Venda)</span><span class="muted" id="taTf">5 min</span></h3>
+      <div class="ta-box" id="taWidget"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Visão geral — sinal por par aberto agora
+    <small>(Análise Técnica do TradingView no timeframe escolhido)</small></div>
+  <div class="overview" id="overview"></div>
+
+  <footer class="disc">
+    <b>Leia com atenção (aviso honesto):</b><br>
+    • Os medidores de <b>Compra/Venda/Neutro</b> são a <b>agregação de indicadores do próprio
+    TradingView</b> (médias móveis + osciladores). Não são previsão garantida nem recomendação
+    financeira — apenas um resumo do que os indicadores mostram AGORA.<br>
+    • Ferramenta <b>educativa, para conta demo/treino</b>. Não conecta em corretora (Bullex/IQ/Exnova
+    não têm API oficial) e não envia ordens.<br>
+    • Em <b>1 a 15 minutos o preço é praticamente ruído</b>: sinais viram rápido e resultados passados
+    não garantem futuros.<br>
+    • <b>Opção binária tem payout &lt; 100%</b> (tipicamente 80–90%), então você precisa acertar
+    ~53–56% só para empatar — a estrutura já começa contra o operador. Em backtests honestos desta
+    estratégia a assertividade ficou em ~40–47%, abaixo do breakeven.<br>
+    <span class="muted">Dados e widgets: © TradingView. Este site apenas embeda os widgets públicos oficiais.</span>
+  </footer>
+
+</div>
+
+<script>
+  var ASSETS = [
+    {name:"EUR/USD", sym:"OANDA:EURUSD", cur:["EUR","USD"], type:"fx"},
+    {name:"GBP/USD", sym:"OANDA:GBPUSD", cur:["GBP","USD"], type:"fx"},
+    {name:"USD/JPY", sym:"OANDA:USDJPY", cur:["USD","JPY"], type:"fx"},
+    {name:"AUD/USD", sym:"OANDA:AUDUSD", cur:["AUD","USD"], type:"fx"},
+    {name:"USD/CAD", sym:"OANDA:USDCAD", cur:["USD","CAD"], type:"fx"},
+    {name:"USD/CHF", sym:"OANDA:USDCHF", cur:["USD","CHF"], type:"fx"},
+    {name:"NZD/USD", sym:"OANDA:NZDUSD", cur:["NZD","USD"], type:"fx"},
+    {name:"EUR/JPY", sym:"OANDA:EURJPY", cur:["EUR","JPY"], type:"fx"},
+    {name:"BTC/USD (24/7)", sym:"BINANCE:BTCUSDT", cur:[], type:"crypto"},
+    {name:"ETH/USD (24/7)", sym:"BINANCE:ETHUSDT", cur:[], type:"crypto"}
+  ];
+
+  var SESSIONS = {Sydney:[21,6], Toquio:[23,8], Londres:[7,16], NovaYork:[12,21]};
+  var CUR_SESS = {AUD:"Sydney",NZD:"Sydney",JPY:"Toquio",EUR:"Londres",GBP:"Londres",CHF:"Londres",USD:"NovaYork",CAD:"NovaYork"};
+  function inWin(h,s,e){ return s<=e ? (h>=s&&h<e) : (h>=s||h<e); }
+  function marketOpen(d){var wd=d.getUTCDay(),h=d.getUTCHours();
+    if(wd===6) return false;
+    if(wd===0 && h<21) return false;
+    if(wd===5 && h>=21) return false;
+    return true;}
+  function activeSessions(d){if(!marketOpen(d))return[];var h=d.getUTCHours();
+    return Object.keys(SESSIONS).filter(function(k){return inWin(h,SESSIONS[k][0],SESSIONS[k][1]);});}
+  function pairActive(a,d){if(a.type==="crypto")return true;
+    var act=activeSessions(d);
+    return a.cur.some(function(c){return act.indexOf(CUR_SESS[c])>=0;});}
+
+  var TF = "5";
+  var TA_INT = {"1":"1m","5":"5m","15":"15m"};
+  var TF_LABEL = {"1":"1 min","5":"5 min","15":"15 min"};
+  var SYMBOL = ASSETS[0].sym;
+
+  function makeWidget(containerId, srcUrl, config){
+    var c = document.getElementById(containerId);
+    c.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "tradingview-widget-container";
+    wrap.style.height = "100%"; wrap.style.width = "100%";
+    var inner = document.createElement("div");
+    inner.className = "tradingview-widget-container__widget";
+    inner.style.height = "100%"; inner.style.width = "100%";
+    wrap.appendChild(inner);
+    var s = document.createElement("script");
+    s.type = "text/javascript"; s.async = true; s.src = srcUrl;
+    s.innerHTML = JSON.stringify(config);
+    wrap.appendChild(s);
+    c.appendChild(wrap);
+  }
+
+  function renderChart(){
+    makeWidget("advChart",
+      "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js", {
+        autosize:true, symbol:SYMBOL, interval:TF, timezone:"Etc/UTC",
+        theme:"dark", style:"1", locale:"br", hide_side_toolbar:false,
+        allow_symbol_change:true, calendar:false, enable_publishing:false,
+        backgroundColor:"#111a2e"
+      });
+    document.getElementById("chartTitle").textContent = "Gráfico ao vivo — " + SYMBOL;
+    document.getElementById("chartTf").textContent = TF_LABEL[TF];
+  }
+
+  function renderTA(){
+    makeWidget("taWidget",
+      "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js", {
+        interval:TA_INT[TF], width:"100%", height:"100%", isTransparent:false,
+        symbol:SYMBOL, showIntervalTabs:true, displayMode:"single",
+        locale:"br", colorTheme:"dark"
+      });
+    document.getElementById("taTf").textContent = TF_LABEL[TF];
+  }
+
+  function renderOverview(){
+    var now = new Date();
+    var ov = document.getElementById("overview");
+    ov.innerHTML = "";
+    var open = ASSETS.filter(function(a){return pairActive(a,now);});
+    if(open.length===0){ ov.innerHTML='<div class="muted">Mercado fechado agora (fim de semana).</div>'; }
+    open.forEach(function(a,i){
+      var card = document.createElement("div");
+      card.className = "ovcard";
+      var oh = document.createElement("div");
+      oh.className = "oh"; oh.textContent = a.name + " · " + TF_LABEL[TF];
+      var box = document.createElement("div");
+      box.className = "ovbox"; box.id = "ov_"+i;
+      card.appendChild(oh); card.appendChild(box);
+      ov.appendChild(card);
+      makeWidget("ov_"+i,
+        "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js", {
+          interval:TA_INT[TF], width:"100%", height:"100%", isTransparent:true,
+          symbol:a.sym, showIntervalTabs:false, displayMode:"single",
+          locale:"br", colorTheme:"dark"
+        });
+    });
+  }
+
+  function renderSessions(){
+    var now = new Date();
+    var bar = document.getElementById("sessbar");
+    var open = marketOpen(now);
+    var sess = activeSessions(now);
+    var openPairs = ASSETS.filter(function(a){return a.type==="fx" && pairActive(a,now);}).map(function(a){return a.name;});
+    var closedPairs = ASSETS.filter(function(a){return a.type==="fx" && !pairActive(a,now);}).map(function(a){return a.name;});
+    var html = "";
+    if(open){
+      html += "<b>Sessões ativas (UTC):</b> " + sess.map(function(s){return '<span class="pill sess">🟢 '+s+'</span>';}).join(" ");
+      html += "<br><b>Pares abertos:</b> " + (openPairs.map(function(p){return '<span class="pill on">'+p+'</span>';}).join(" ") || "—");
+      if(closedPairs.length) html += " &nbsp; <b>fora de sessão:</b> " + closedPairs.map(function(p){return '<span class="pill off">'+p+'</span>';}).join(" ");
+    } else {
+      html = "🔴 <b>Mercado forex FECHADO agora</b> (fim de semana). Apenas cripto (24/7) segue ativo.";
+    }
+    html += '<br><span class="muted">'+now.toUTCString()+'</span>';
+    bar.innerHTML = html;
+  }
+
+  function renderAll(){ renderChart(); renderTA(); renderOverview(); renderSessions(); }
+
+  var sel = document.getElementById("assetSelect");
+  ASSETS.forEach(function(a){ var o=document.createElement("option"); o.value=a.sym; o.textContent=a.name; sel.appendChild(o); });
+  sel.addEventListener("change", function(e){ SYMBOL=e.target.value; renderChart(); renderTA(); });
+
+  document.getElementById("tfgroup").addEventListener("click", function(e){
+    var b = e.target.closest(".tfbtn"); if(!b) return;
+    var btns=document.querySelectorAll(".tfbtn");
+    for(var i=0;i<btns.length;i++) btns[i].classList.remove("active");
+    b.classList.add("active"); TF = b.getAttribute("data-tf"); renderAll();
+  });
+
+  renderAll();
+  setInterval(renderSessions, 60000);
+</script>
+</body>
+</html>
